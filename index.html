@@ -949,20 +949,31 @@
                     descEl.textContent = "Please select your specific Upazila above to display your applicable registration fee (350 BDT for DSCC / 300 BDT for Keraniganj, Nawabganj, Dohar).";
                 }
             } else if (category === 'District Board Member') {
-                currentCalculatedFee = "350 BDT";
-                amountEl.textContent = "350 BDT";
-                badgeEl.textContent = "District Board Delegate";
-                descEl.textContent = "Standard registration fee for District Board Members.";
+                const total = 350 + parentFee;
+                currentCalculatedFee = total + " BDT";
+                amountEl.textContent = total + " BDT";
+                badgeEl.textContent = parentsYes ? "District Board + Parents (350 + 300)" : "District Board Delegate";
+                descEl.textContent = parentsYes
+                    ? "Registration fee for District Board Members (350 BDT) + Parents (300 BDT) = 650 BDT."
+                    : "Standard registration fee for District Board Members.";
             } else if (leadershipCategories.includes(category)) {
-                currentCalculatedFee = "500 BDT+ (Starting Minimum)";
-                amountEl.textContent = "500 BDT (Starting)";
-                badgeEl.textContent = "Executive / Alumni Tier";
-                descEl.textContent = "Minimum contribution starts at 500 BDT. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.";
+                const minTotal = 500 + parentFee;
+                currentCalculatedFee = parentsYes
+                    ? `${minTotal} BDT+ (${500} + 300 Parents)`
+                    : "500 BDT+ (Starting Minimum)";
+                amountEl.textContent = parentsYes ? `${minTotal} BDT (Starting)` : "500 BDT (Starting)";
+                badgeEl.textContent = parentsYes ? "Executive / Alumni + Parents (+300)" : "Executive / Alumni Tier";
+                descEl.textContent = parentsYes
+                    ? `Minimum contribution starts at 500 BDT + Parents (300 BDT) = ${minTotal} BDT minimum. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.`
+                    : "Minimum contribution starts at 500 BDT. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.";
             } else if (category === 'General Member / Guest') {
-                currentCalculatedFee = "350 BDT";
-                amountEl.textContent = "350 BDT";
-                badgeEl.textContent = "General / Guest Pass";
-                descEl.textContent = "Standard registration fee for General Members and Invited Guests.";
+                const total = 300 + parentFee;
+                currentCalculatedFee = total + " BDT";
+                amountEl.textContent = total + " BDT";
+                badgeEl.textContent = parentsYes ? "General / Guest + Parents (300 + 300)" : "General / Guest Pass";
+                descEl.textContent = parentsYes
+                    ? "Registration fee for General Members and Invited Guests (300 BDT) + Parents (300 BDT) = 600 BDT."
+                    : "Standard registration fee for General Members and Invited Guests.";
             }
         }
 
