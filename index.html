@@ -294,8 +294,12 @@
             <h2 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-snug">
                 The Grand Harmony 2026
             </h2>
+            <h2 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-snug">
+                The Grand Harmony 2026
+            </h2>
+
             <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Step into <strong class="text-slate-900 font-bold">The Grand Harmony 2026</strong> — the flagship leadership assembly, credentialing ceremony, and networking summit of <strong class="text-vbdForest font-semibold">Volunteer for Bangladesh (VBD) – Dhaka District South</strong>. Secure your seat today for an unforgettable day of recognition, learning, and celebration!
+                Join <strong class="text-slate-900 font-bold">The Grand Harmony 2026</strong> — the flagship gathering of <strong class="text-vbdForest font-semibold">Volunteer for Bangladesh (VBD) – Dhaka District South</strong>. Connect with delegates across <strong class="text-slate-800">Upazilas, Outside Dhaka Districts, Divisions, National Board &amp; YDP</strong>, build strong networks, and enjoy a full day of inspiration, recognition, and celebration!
             </p>
 
             <!-- Event Perks & Highlights -->
@@ -305,24 +309,24 @@
                 </span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
                     <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
-                        <i class="fa-solid fa-award text-vbdForest shrink-0"></i>
-                        <span><strong>CM Inauguration</strong> with Official CM Pin</span>
-                    </div>
-                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
-                        <i class="fa-solid fa-file-signature text-vbdForest shrink-0"></i>
-                        <span><strong>IR Inauguration</strong> &amp; Appointment Letter</span>
-                    </div>
-                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
                         <i class="fa-solid fa-certificate text-vbdForest shrink-0"></i>
-                        <span><strong>Official Certificates</strong> for All Sessions</span>
+                        <span><strong>Official Certificates</strong> for Sessions</span>
                     </div>
                     <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
                         <i class="fa-solid fa-utensils text-vbdForest shrink-0"></i>
-                        <span>Full <strong>Lunch</strong> &amp; Evening <strong>Snacks</strong></span>
+                        <span>Full <strong>Lunch</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+                        <i class="fa-solid fa-mug-hot text-vbdForest shrink-0"></i>
+                        <span>Refreshing <strong>Snacks</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+                        <i class="fa-solid fa-gift text-vbdForest shrink-0"></i>
+                        <span>Exclusive <strong>Special Goodies</strong></span>
                     </div>
                     <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70 sm:col-span-2">
-                        <i class="fa-solid fa-gift text-vbdForest shrink-0"></i>
-                        <span>Exclusive <strong>Special Goodies</strong> &amp; Delegate Kit</span>
+                        <i class="fa-solid fa-network-wired text-vbdForest shrink-0"></i>
+                        <span><strong>Cross-Level Networking &amp; Sessions</strong> with Upazila, Outside Dhaka Districts, Division, National &amp; YDP Members</span>
                     </div>
                 </div>
             </div>
@@ -761,18 +765,18 @@
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                                Parents
+                                Parents <span class="text-red-500">*</span>
                             </label>
                             <p class="text-xs text-slate-500 mb-3">
                                 Will any parent accompany you to the event?
                             </p>
                             <div class="grid grid-cols-2 gap-3">
                                 <label class="cursor-pointer flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl hover:border-vbdForest transition">
-                                    <input type="radio" name="parentsAttending" value="Yes" onchange="handleParentsChange(this.value)" class="w-4 h-4 accent-vbdForest">
+                                    <input type="radio" name="parentsAttending" value="Yes" onchange="handleParentsChange(this.value)" class="w-4 h-4 accent-vbdForest">required
                                     <span class="text-xs font-bold text-slate-900">Yes</span>
                                 </label>
                                 <label class="cursor-pointer flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl hover:border-vbdForest transition">
-                                    <input type="radio" name="parentsAttending" value="No" onchange="handleParentsChange(this.value)" class="w-4 h-4 accent-vbdForest">
+                                    <input type="radio" name="parentsAttending" value="No" onchange="handleParentsChange(this.value)" class="w-4 h-4 accent-vbdForest">required
                                     <span class="text-xs font-bold text-slate-900">No</span>
                                 </label>
                             </div>
@@ -1207,6 +1211,11 @@
 
             if (!screenshotInput.files || screenshotInput.files.length === 0) {
                 alert('Please upload your bKash payment transaction screenshot.');
+                return;
+            }
+            
+            if (!parentsVal) {
+                alert('Please select whether parents will accompany you (Yes or No).');
                 return;
             }
 
