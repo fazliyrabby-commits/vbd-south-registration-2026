@@ -949,7 +949,14 @@
             const badgeEl = document.getElementById('feeBadge');
             const descEl = document.getElementById('feeDescriptionText');
             const parentsYes = document.querySelector('input[name="parentsAttending"]:checked')?.value === 'Yes';
-            const parentFee = parentsYes ? 300 : 0;
+
+            const districtInputVal = (document.getElementById('districtName')?.value || "").trim().toLowerCase();
+            const isOutsideDhakaDistrict =
+                category === 'District Board Member' &&
+                districtInputVal.length > 0 &&
+                !districtInputVal.includes('dhaka');
+
+            const parentFee = parentsYes ? (isOutsideDhakaDistrict ? 200 : 300) : 0;
 
             const leadershipCategories = [
                 'Division Board Member',
@@ -982,31 +989,44 @@
                     descEl.textContent = "Please select your specific Upazila above to display your applicable registration fee (350 BDT for DSCC / 300 BDT for Keraniganj, Nawabganj, Dohar).";
                 }
             } else if (category === 'District Board Member') {
-                currentCalculatedFee = "350 BDT";
-                amountEl.textContent = "350 BDT";
-                badgeEl.textContent = "District Board Delegate";
-                descEl.textContent = "Standard registration fee for District Board Members.";
+                if (!districtInputVal) {
+                    currentCalculatedFee = "";
+                    amountEl.textContent = "Select Your District";
+                    badgeEl.textContent = "District Board Delegate";
+                    descEl.textContent = "Please select or type your district above to view your applicable registration fee (300 BDT for Dhaka District / 200 BDT for Outside Dhaka).";
+                } else {
+                    const isDhaka = districtInputVal.includes('dhaka');
+                    const baseFee = isDhaka ? 300 : 200;
+                    const total = baseFee + parentFee;
+                    currentCalculatedFee = total + " BDT";
+                    amountEl.textContent = total + " BDT";
+                    badgeEl.textContent = parentsYes
+                        ? (isDhaka ? `Dhaka District + Parents (${baseFee} + 300)` : `Outside Dhaka + Parents (${baseFee} + 200)`)
+                        : (isDhaka ? "Dhaka District Board Delegate" : "Outside Dhaka District Board");
+                    descEl.textContent = parentsYes
+                        ? `Registration fee for ${isDhaka ? 'Dhaka District' : 'Outside Dhaka District'} Board Member (${baseFee} BDT) + Parents (${parentFee} BDT) = ${total} BDT.`
+                        : `Registration fee for ${isDhaka ? 'Dhaka District' : 'Outside Dhaka District'} Board Member (${baseFee} BDT).`;
+                }
             } else if (leadershipCategories.includes(category)) {
                 const minTotal = 500 + parentFee;
                 currentCalculatedFee = parentsYes
-                    ? `${minTotal} BDT+ (${500} + 300 Parents)`
+                    ? `${minTotal} BDT+ (500 + ${parentFee} Parents)`
                     : "500 BDT+ (Starting Minimum)";
                 amountEl.textContent = parentsYes ? `${minTotal} BDT (Starting)` : "500 BDT (Starting)";
-                badgeEl.textContent = parentsYes ? "Executive / Alumni + Parents (+300)" : "Executive / Alumni Tier";
+                badgeEl.textContent = parentsYes ? `Executive / Alumni + Parents (+${parentFee})` : "Executive / Alumni Tier";
                 descEl.textContent = parentsYes
-                    ? `Minimum contribution starts at 500 BDT + Parents (300 BDT) = ${minTotal} BDT minimum. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.`
+                    ? `Minimum contribution starts at 500 BDT + Parents (${parentFee} BDT) = ${minTotal} BDT minimum. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.`
                     : "Minimum contribution starts at 500 BDT. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.";
             } else if (category === 'General Member / Guest') {
                 const total = 300 + parentFee;
                 currentCalculatedFee = total + " BDT";
                 amountEl.textContent = total + " BDT";
-                badgeEl.textContent = parentsYes ? "General / Guest + Parents (300 + 300)" : "General / Guest Pass";
+                badgeEl.textContent = parentsYes ? `General / Guest + Parents (300 + ${parentFee})` : "General / Guest Pass";
                 descEl.textContent = parentsYes
-                    ? "Registration fee for General Members and Invited Guests (300 BDT) + Parents (300 BDT) = 600 BDT."
+                    ? `Registration fee for General Members and Invited Guests (300 BDT) + Parents (${parentFee} BDT) = ${total} BDT.`
                     : "Standard registration fee for General Members and Invited Guests.";
             }
         }
-
         function hideAllBranches() {
             const branches = ['branch-upazila', 'branch-district', 'branch-division', 'branch-national', 'branch-ydp', 'branch-alumni', 'branch-general'];
             branches.forEach(id => {
