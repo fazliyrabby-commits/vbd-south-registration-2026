@@ -1303,39 +1303,54 @@
         });
     </script>
 
-    <!-- Soft relaxing ambient sound on first user click (added) -->
+    <!-- Soft relaxing sweet ambient sound on first user click (added) -->
     <script>
         (function () {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            let ctx = null, masterGain = null, timer = null, isPlaying = false, userMuted = false;
+            let ctx = null, masterGain = null, timer = null, isPlaying = false, userMuted = false, step = 0;
 
-            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+            // Gentle C major 7 / pentatonic melody notes (sweet & calm)
+            const melody = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
 
-            function playGentleChime() {
+            function playSweetNote() {
                 if (!ctx || !isPlaying || userMuted) return;
                 const now = ctx.currentTime;
-                const freq = notes[Math.floor(Math.random() * notes.length)];
+                const freq = melody[step % melody.length];
+                step++;
 
-                const osc = ctx.createOscillator();
+                const osc1 = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
                 const filter = ctx.createBiquadFilter();
                 const gain = ctx.createGain();
 
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, now);
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(freq, now);
+
+                // Soft octave shimmer at very low level
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+
+                const osc2Gain = ctx.createGain();
+                osc2Gain.gain.setValueAtTime(0.12, now);
 
                 filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(950, now);
+                filter.frequency.setValueAtTime(1200, now);
 
+                // Smooth attack & gentle fade-out
                 gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.exponentialRampToValueAtTime(0.022, now + 0.8);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+                gain.gain.linearRampToValueAtTime(0.015, now + 0.35);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
 
-                osc.connect(filter);
+                osc1.connect(filter);
+                osc2.connect(osc2Gain);
+                osc2Gain.connect(filter);
                 filter.connect(gain);
                 gain.connect(masterGain);
 
-                osc.start(now);
-                osc.stop(now + 4.5);
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 2.9);
+                osc2.stop(now + 2.9);
             }
 
             function startAmbient() {
@@ -1345,32 +1360,16 @@
                         ctx = new AudioCtx();
                         masterGain = ctx.createGain();
                         masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
-                        masterGain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 1.5);
+                        masterGain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 0.8);
                         masterGain.connect(ctx.destination);
-
-                        // Warm low pad chord (C3 + G3)
-                        [130.81, 196.00].forEach((f) => {
-                            const pad = ctx.createOscillator();
-                            const padFilter = ctx.createBiquadFilter();
-                            const padGain = ctx.createGain();
-                            pad.type = 'sine';
-                            pad.frequency.setValueAtTime(f, ctx.currentTime);
-                            padFilter.type = 'lowpass';
-                            padFilter.frequency.setValueAtTime(420, ctx.currentTime);
-                            padGain.gain.setValueAtTime(0.012, ctx.currentTime);
-                            pad.connect(padFilter);
-                            padFilter.connect(padGain);
-                            padGain.connect(masterGain);
-                            pad.start();
-                        });
                     }
                     if (ctx.state === 'suspended') {
                         ctx.resume();
                     }
                     isPlaying = true;
                     updateSoundButtonUI();
-                    playGentleChime();
-                    timer = setInterval(playGentleChime, 2600);
+                    playSweetNote();
+                    timer = setInterval(playSweetNote, 1900);
                 } catch (_) {}
             }
 
@@ -1381,7 +1380,7 @@
                     timer = null;
                 }
                 if (ctx && masterGain) {
-                    masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+                    masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
                 }
                 updateSoundButtonUI();
             }
