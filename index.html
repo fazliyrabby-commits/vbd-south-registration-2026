@@ -277,8 +277,15 @@
                     <span class="block whitespace-nowrap text-xs sm:text-sm font-bold text-white tracking-tight">Dhaka District South</span>
                 </div>
             </div>
-            <div class="text-[11px] sm:text-xs font-semibold text-emerald-100 bg-vbdForest/90 px-3 py-1.5 rounded-lg border border-emerald-700/60 shrink-0">
-                <i class="fa-regular fa-calendar-days mr-1.5 text-accentGold"></i>Dec 12, 2026
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="ambientSoundBtn" onclick="toggleAmbientSound(event)" title="Toggle soft relaxing ambient sound"
+                    class="text-[11px] sm:text-xs font-semibold text-emerald-100 bg-vbdForest/90 hover:bg-vbdEmerald px-2.5 py-1.5 rounded-lg border border-emerald-700/60 transition cursor-pointer inline-flex items-center gap-1.5">
+                    <i id="ambientSoundIcon" class="fa-solid fa-volume-xmark text-emerald-300"></i>
+                    <span id="ambientSoundLabel" class="hidden sm:inline">Soft Sound</span>
+                </button>
+                <div class="text-[11px] sm:text-xs font-semibold text-emerald-100 bg-vbdForest/90 px-3 py-1.5 rounded-lg border border-emerald-700/60">
+                    <i class="fa-regular fa-calendar-days mr-1.5 text-accentGold"></i>Dec 12, 2026
+                </div>
             </div>
         </div>
     </header>
@@ -1294,6 +1301,126 @@
                 btn.innerHTML = `<span>Confirm Registration</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
             });
         });
+    </script>
+
+    <!-- Soft relaxing ambient sound on first user click (added) -->
+    <script>
+        (function () {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            let ctx = null, masterGain = null, timer = null, isPlaying = false, userMuted = false;
+
+            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+
+            function playGentleChime() {
+                if (!ctx || !isPlaying || userMuted) return;
+                const now = ctx.currentTime;
+                const freq = notes[Math.floor(Math.random() * notes.length)];
+
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(950, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.022, now + 0.8);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(masterGain);
+
+                osc.start(now);
+                osc.stop(now + 4.5);
+            }
+
+            function startAmbient() {
+                if (userMuted || isPlaying) return;
+                try {
+                    if (!ctx) {
+                        ctx = new AudioCtx();
+                        masterGain = ctx.createGain();
+                        masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+                        masterGain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 1.5);
+                        masterGain.connect(ctx.destination);
+
+                        // Warm low pad chord (C3 + G3)
+                        [130.81, 196.00].forEach((f) => {
+                            const pad = ctx.createOscillator();
+                            const padFilter = ctx.createBiquadFilter();
+                            const padGain = ctx.createGain();
+                            pad.type = 'sine';
+                            pad.frequency.setValueAtTime(f, ctx.currentTime);
+                            padFilter.type = 'lowpass';
+                            padFilter.frequency.setValueAtTime(420, ctx.currentTime);
+                            padGain.gain.setValueAtTime(0.012, ctx.currentTime);
+                            pad.connect(padFilter);
+                            padFilter.connect(padGain);
+                            padGain.connect(masterGain);
+                            pad.start();
+                        });
+                    }
+                    if (ctx.state === 'suspended') {
+                        ctx.resume();
+                    }
+                    isPlaying = true;
+                    updateSoundButtonUI();
+                    playGentleChime();
+                    timer = setInterval(playGentleChime, 2600);
+                } catch (_) {}
+            }
+
+            function stopAmbient() {
+                isPlaying = false;
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                if (ctx && masterGain) {
+                    masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+                }
+                updateSoundButtonUI();
+            }
+
+            function updateSoundButtonUI() {
+                const icon = document.getElementById('ambientSoundIcon');
+                const label = document.getElementById('ambientSoundLabel');
+                if (!icon) return;
+                if (isPlaying && !userMuted) {
+                    icon.className = 'fa-solid fa-volume-high text-accentGold';
+                    if (label) label.textContent = 'Sound On';
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-emerald-300';
+                    if (label) label.textContent = 'Soft Sound';
+                }
+            }
+
+            window.toggleAmbientSound = function (e) {
+                if (e) e.stopPropagation();
+                if (isPlaying && !userMuted) {
+                    userMuted = true;
+                    stopAmbient();
+                } else {
+                    userMuted = false;
+                    startAmbient();
+                }
+            };
+
+            function onFirstInteraction() {
+                if (!userMuted && !isPlaying) {
+                    startAmbient();
+                }
+                document.removeEventListener('click', onFirstInteraction);
+                document.removeEventListener('touchstart', onFirstInteraction);
+            }
+
+            document.addEventListener('click', onFirstInteraction, { passive: true });
+            document.addEventListener('touchstart', onFirstInteraction, { passive: true });
+        })();
     </script>
 
     <!-- Music note animation (added; independent of the form logic above) -->
