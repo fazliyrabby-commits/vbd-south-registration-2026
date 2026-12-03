@@ -1055,14 +1055,14 @@
                 descEl.textContent = parentsYes
                     ? `Minimum contribution starts at 500 BDT + Parents (${parentFee} BDT) = ${minTotal} BDT minimum. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.`
                     : "Minimum contribution starts at 500 BDT. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.";
-            } else if (category === 'General Member / Guest') {
+           } else if (category === 'Guest') {
                 const total = 300 + parentFee;
                 currentCalculatedFee = total + " BDT";
                 amountEl.textContent = total + " BDT";
-                badgeEl.textContent = parentsYes ? `General / Guest + Parents (300 + ${parentFee})` : "General / Guest Pass";
+                badgeEl.textContent = parentsYes ? `Guest + Parents (300 + ${parentFee})` : "Guest Pass";
                 descEl.textContent = parentsYes
-                    ? `Registration fee for General Members and Invited Guests (300 BDT) + Parents (${parentFee} BDT) = ${total} BDT.`
-                    : "Standard registration fee for General Members and Invited Guests.";
+                    ? `Registration fee for Invited Guests (300 BDT) + Parents (${parentFee} BDT) = ${total} BDT.`
+                    : "Standard registration fee for Invited Guests.";
             }
         }
         function hideAllBranches() {
@@ -1102,7 +1102,7 @@
                 document.getElementById('branch-alumni').classList.remove('hidden-panel');
                 document.getElementById('branch-alumni').classList.add('visible-panel');
                 updateFeeDisplay(category);
-            } else if (category === 'General Member / Guest') {
+            } else if (category === 'Guest') {
                 document.getElementById('branch-general').classList.remove('hidden-panel');
                 document.getElementById('branch-general').classList.add('visible-panel');
                 updateFeeDisplay(category);
