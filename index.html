@@ -881,25 +881,21 @@
                 </button>
             </div>
 
-            <div id="successMessage" class="hidden-panel bg-emerald-50 border border-emerald-200 text-emerald-950 p-6 rounded-2xl shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-start sm:items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                            <i class="fa-solid fa-circle-check text-lg"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-900">Registration Submitted</h4>
-                            <p id="submittedSummaryText" class="text-xs text-emerald-900/90 mt-0.5">
-                                Your registration has been received. No duplicate or multiple registration is needed.
-                            </p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="resetForAnotherDelegate()"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-vbdForest hover:bg-vbdDeep text-white font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider transition cursor-pointer shrink-0">
-                        <i class="fa-solid fa-user-plus"></i>
-                        <span>Register Another Delegate</span>
-                    </button>
+            <div id="successMessage" class="hidden-panel bg-white rounded-2xl shadow-md border border-slate-200/90 p-6 sm:p-10 text-center relative overflow-hidden my-6">
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-vbdDeep via-vbdEmerald to-accentGold"></div>
+                <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 mx-auto flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-circle-check text-3xl"></i>
                 </div>
+                <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Registration Submitted</h3>
+                <p id="submittedSummaryText" class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed mb-6">
+                    Your registration has been received. No duplicate or multiple registration is needed.
+                </p>
+                <button type="button" onclick="resetForAnotherDelegate()"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-vbdForest hover:bg-vbdDeep text-white font-bold px-6 py-3.5 rounded-xl text-xs sm:text-sm uppercase tracking-wider transition cursor-pointer shadow-sm">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Register Another Delegate</span>
+                </button>
+            </div>
             </div>
 
         </form>
@@ -1471,17 +1467,31 @@
 
         function closeThankYou() {
             document.getElementById('thankYouOverlay').classList.remove('show');
+
             const summaryEl = document.getElementById('submittedSummaryText');
             if (summaryEl) {
                 const details = lastSubmittedInfo.name
-                    ? `Recorded for <strong>${lastSubmittedInfo.name}</strong>${lastSubmittedInfo.fee ? ` (${lastSubmittedInfo.fee})` : ''}. `
+                    ? `Recorded for <strong class="text-slate-900">${lastSubmittedInfo.name}</strong>${lastSubmittedInfo.fee ? ` (<strong class="text-vbdForest">${lastSubmittedInfo.fee}</strong>)` : ''}. `
                     : '';
-                summaryEl.innerHTML = `${details}No duplicate or multiple registration is needed. Only click <strong>Register Another Delegate</strong> if you want to submit for someone else.`;
+                summaryEl.innerHTML = `${details}No duplicate or multiple registration is needed. Only click <strong class="text-slate-900">Register Another Delegate</strong> if you want to submit for someone else.`;
             }
+
+            const formEl = document.getElementById('vbdRegistrationForm');
+            if (formEl) formEl.classList.add('hidden');
+
+            const mainEventCard = document.querySelector('main > div.bg-white');
+            if (mainEventCard) mainEventCard.classList.add('hidden');
+
             const successBox = document.getElementById('successMessage');
-            successBox.classList.remove('hidden-panel');
-            successBox.classList.add('visible-panel');
-            successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (successBox) {
+                if (successBox.parentElement !== document.querySelector('main')) {
+                    document.querySelector('main').appendChild(successBox);
+                }
+                successBox.classList.remove('hidden-panel');
+                successBox.classList.add('visible-panel');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function resetForAnotherDelegate() {
@@ -1502,8 +1512,16 @@
             uploadedScreenshotName = "";
 
             const successBox = document.getElementById('successMessage');
-            successBox.classList.remove('visible-panel');
-            successBox.classList.add('hidden-panel');
+            if (successBox) {
+                successBox.classList.remove('visible-panel');
+                successBox.classList.add('hidden-panel');
+            }
+
+            const mainEventCard = document.querySelector('main > div.bg-white');
+            if (mainEventCard) mainEventCard.classList.remove('hidden');
+
+            const formEl = document.getElementById('vbdRegistrationForm');
+            if (formEl) formEl.classList.remove('hidden');
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
