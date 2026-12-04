@@ -881,12 +881,25 @@
                 </button>
             </div>
 
-            <div id="successMessage" class="hidden-panel bg-emerald-50 border border-emerald-200 text-emerald-950 p-5 rounded-xl text-center">
-                <div class="flex items-center justify-center space-x-2 mb-1">
-                    <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
-                    <span class="font-bold text-sm">Registration Confirmed</span>
+            <div id="successMessage" class="hidden-panel bg-emerald-50 border border-emerald-200 text-emerald-950 p-6 rounded-2xl shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-900">Registration Submitted</h4>
+                            <p id="submittedSummaryText" class="text-xs text-emerald-900/90 mt-0.5">
+                                Your registration has been received. No duplicate or multiple registration is needed.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="resetForAnotherDelegate()"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-vbdForest hover:bg-vbdDeep text-white font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Register Another Delegate</span>
+                    </button>
                 </div>
-                <p class="text-xs text-emerald-800">Your delegate profile and payment verification have been recorded successfully.</p>
             </div>
 
         </form>
@@ -1263,35 +1276,14 @@
                 body: JSON.stringify(formData)
             })
             .then(() => {
+                lastSubmittedInfo = {
+                    name: fullName,
+                    fee: currentCalculatedFee
+                };
                 showThankYou();
-                document.getElementById('vbdRegistrationForm').reset();
-                hideAllBranches();
-                document.getElementById('sub-upazila-role').classList.add('hidden-panel');
-                document.getElementById('sub-upazila-board-pos').classList.add('hidden-panel');
-                document.getElementById('sub-upazila-ir-inst').classList.add('hidden-panel');
-                const genAff = document.getElementById('sub-upazila-general-aff');
-                if (genAff) genAff.classList.add('hidden-panel');
-                document.getElementById('sub-parent-relation').classList.add('hidden-panel');
-                document.getElementById('uploadPlaceholder').classList.remove('hidden');
-                document.getElementById('uploadSelected').classList.add('hidden');
-                document.getElementById('feeAmountText').textContent = "Select Category Above";
-                document.getElementById('feeBadge').textContent = "Pending Category";
-                uploadedScreenshotBase64 = "";
-                uploadedScreenshotName = "";
-
-                const successBox = document.getElementById('successMessage');
-                successBox.classList.remove('hidden-panel');
-                successBox.classList.add('visible-panel');
 
                 btn.disabled = false;
                 btn.innerHTML = `<span>Confirm Registration</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
-
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-
-                setTimeout(() => {
-                    successBox.classList.remove('visible-panel');
-                    successBox.classList.add('hidden-panel');
-                }, 7000);
             })
             .catch(error => {
                 console.error('Submission Error:', error);
@@ -1475,8 +1467,45 @@
                 box.appendChild(n);
             }
         }
+        let lastSubmittedInfo = { name: "", fee: "" };
+
         function closeThankYou() {
             document.getElementById('thankYouOverlay').classList.remove('show');
+            const summaryEl = document.getElementById('submittedSummaryText');
+            if (summaryEl) {
+                const details = lastSubmittedInfo.name
+                    ? `Recorded for <strong>${lastSubmittedInfo.name}</strong>${lastSubmittedInfo.fee ? ` (${lastSubmittedInfo.fee})` : ''}. `
+                    : '';
+                summaryEl.innerHTML = `${details}No duplicate or multiple registration is needed. Only click <strong>Register Another Delegate</strong> if you want to submit for someone else.`;
+            }
+            const successBox = document.getElementById('successMessage');
+            successBox.classList.remove('hidden-panel');
+            successBox.classList.add('visible-panel');
+            successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetForAnotherDelegate() {
+            document.getElementById('vbdRegistrationForm').reset();
+            hideAllBranches();
+            document.getElementById('sub-upazila-role').classList.add('hidden-panel');
+            document.getElementById('sub-upazila-board-pos').classList.add('hidden-panel');
+            document.getElementById('sub-upazila-ir-inst').classList.add('hidden-panel');
+            const genAff = document.getElementById('sub-upazila-general-aff');
+            if (genAff) genAff.classList.add('hidden-panel');
+            document.getElementById('sub-parent-relation').classList.add('hidden-panel');
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('uploadSelected').classList.add('hidden');
+            document.getElementById('feeAmountText').textContent = "Select Category Above";
+            document.getElementById('feeBadge').textContent = "Pending Category";
+            currentCalculatedFee = "";
+            uploadedScreenshotBase64 = "";
+            uploadedScreenshotName = "";
+
+            const successBox = document.getElementById('successMessage');
+            successBox.classList.remove('visible-panel');
+            successBox.classList.add('hidden-panel');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
 </body>
