@@ -1103,16 +1103,26 @@
                         ? `Registration fee for ${isDhaka ? 'Dhaka District' : 'Outside Dhaka District'} Board Member (${baseFee} BDT) + Parents (${parentFee} BDT) = ${total} BDT.`
                         : `Registration fee for ${isDhaka ? 'Dhaka District' : 'Outside Dhaka District'} Board Member (${baseFee} BDT).`;
                 }
-            } else if (leadershipCategories.includes(category)) {
+           } else if (leadershipCategories.includes(category)) {
                 const minTotal = 500 + parentFee;
                 currentCalculatedFee = parentsYes
                     ? `${minTotal} BDT+ (500 + ${parentFee} Parents)`
                     : "500 BDT+ (Starting Minimum)";
-                amountEl.textContent = parentsYes ? `${minTotal} BDT (Starting)` : "500 BDT (Starting)";
-                badgeEl.textContent = parentsYes ? `Executive / Alumni + Parents (+${parentFee})` : "Executive / Alumni Tier";
-                descEl.textContent = parentsYes
-                    ? `Minimum contribution starts at 500 BDT + Parents (${parentFee} BDT) = ${minTotal} BDT minimum. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.`
-                    : "Minimum contribution starts at 500 BDT. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount at their discretion.";
+                amountEl.textContent = parentsYes ? `${minTotal} BDT+ (Starting)` : "500 BDT+ (Starting)";
+                badgeEl.textContent = parentsYes ? `Starting Minimum + Parents (+${parentFee})` : "Starting Minimum (500+)";
+                descEl.innerHTML = parentsYes
+                    ? `<div class="bg-white/10 border border-accentGold/60 rounded-xl p-3 text-white">
+                           <span class="inline-block bg-accentGold text-vbdDeep font-extrabold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded mr-1.5 mb-1">Starting Minimum</span>
+                           <p class="text-xs sm:text-[13px] font-semibold leading-relaxed text-goldLight">
+                               Minimum contribution starts at <strong class="text-white underline decoration-accentGold">500 BDT</strong> + Parents (<strong class="text-white">${parentFee} BDT</strong>) = <strong class="text-accentGold">${minTotal} BDT minimum</strong>. Senior leaders, board members, and alumni are warmly welcome to contribute any higher amount above this starting amount.
+                           </p>
+                       </div>`
+                    : `<div class="bg-white/10 border border-accentGold/60 rounded-xl p-3 text-white">
+                           <span class="inline-block bg-accentGold text-vbdDeep font-extrabold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded mr-1.5 mb-1">Starting Minimum</span>
+                           <p class="text-xs sm:text-[13px] font-semibold leading-relaxed text-goldLight">
+                               <strong class="text-white">500 BDT is the starting minimum</strong>, not a fixed cap. Senior leaders, board members, and alumni are warmly welcome to contribute <strong class="text-accentGold">any higher amount</strong> as a token of support.
+                           </p>
+                       </div>`;
            } else if (category === 'Guest') {
                 const total = 300 + parentFee;
                 currentCalculatedFee = total + " BDT";
